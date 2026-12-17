@@ -1,23 +1,12 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Расписание</title>
-<link rel="stylesheet" href="style.css?v=20261217d">
+<title>Конструктор расписания (общие преподаватели)</title>
+<link rel="stylesheet" href="style.css?v=20261211ai">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head><body><main>
-<div id="authWidget" class="noprint"><span id="authWho" hidden></span><button class="g" id="authOpen" type="button">Вход</button><button class="g" id="authLogout" type="button" hidden>Выйти</button></div>
-<h1 class="noprint">Конструктор расписания</h1>
-<dialog id="loginDialog" aria-labelledby="loginTitle">
-<form id="adminLoginForm" class="auth-login-form">
-<h2 id="loginTitle">Вход администратора</h2>
-<label class="f">Логин<input type="text" id="authLogin" autocomplete="username" required></label>
-<label class="f">Пароль<input type="password" id="authPassword" autocomplete="current-password" required></label>
-<div class="mu">Первый вход: <b>admin</b> / <b>123</b></div>
-<div class="row"><button type="submit">Войти</button><button class="g" id="authCancel" type="button">Отмена</button></div>
-<div id="authStatus" class="mu" role="status"></div>
-</form>
-</dialog>
-<div id="adminNavSlot" class="admin-nav-slot noprint"><div class="tabs" id="adminTabs" hidden><button id="t1" type="button">Расписание</button><button id="t3" class="g" type="button">Добавить новое</button><button id="t2" class="g" type="button">Преподаватели и предметы</button><button id="t5" class="g" type="button">Файлы</button><button id="tAI" class="g" type="button">ИИ-помощник</button></div></div>
+<h1>Конструктор расписания</h1>
+<div class="tabs noprint"><button id="t1" type="button">Расписание</button><button id="t3" class="g" type="button">Добавить новое</button><button id="t2" class="g" type="button">Преподаватели и предметы</button><button id="t5" class="g" type="button">Файлы</button><button id="tAI" class="g" type="button">ИИ-помощник</button></div>
 <div id="tabF" hidden>
 <div class="card"><h2 class="noprint">Файлы</h2><div class="mu noprint u1">Выбери папку проекта — из неё подключатся подпапки «расписание», «выписки» и «штат».</div><div class="row noprint u2"><button class="g" id="dirb" type="button" title="Выбери папку, где лежит проект (index.html): из неё загрузятся «расписание», «выписки» и «штат»">Импорт из папки проекта</button><button class="g" id="dirr" type="button" title="Забыть подключённые папки и выбрать папку проекта заново (если доступ пропал или проект переехал)">Переподключить папку</button><button class="g" id="vyb" type="button" hidden>Импорт из папки «выписки»</button><span id="sbtn" class="u25"></span></div>
 <div class="noprint u3"><div class="mu u4" id="lk"></div><div class="mu u4" id="gk"></div><div class="mu u4" id="pk"></div><div class="mu u4" id="rk"></div><div class="mu u4" id="tk"></div><div class="mu u4" id="vk"></div><div class="mu u4" id="sk"></div></div></div>
@@ -30,24 +19,19 @@
 <div class="row"><button id="updGo" type="button">Заменить файлы</button></div>
 <pre class="mu" id="updLog" style="white-space:pre-wrap;margin:6px 0 0"></pre>
 </div>
-<div class="card noprint" id="adminAccountCard" hidden>
-<h2>Администраторы</h2>
-<div class="mu">Аккаунты сохраняются только в этом браузере.</div>
-<div class="row auth-admin-row"><label class="f">Новый логин<input type="text" id="newAdminLogin" autocomplete="off"></label><label class="f">Новый пароль<input type="password" id="newAdminPassword" autocomplete="new-password"></label><button id="addAdmin" type="button">Добавить администратора</button></div>
-<div id="adminAccountStatus" class="mu" role="status"></div>
-<ul id="adminAccountList" class="auth-admin-list"></ul>
-</div>
 </div>
 <div id="tabAI" hidden>
 <div class="card noprint">
 <h2>ИИ-помощник расписания</h2>
-<div class="row ai-toolbar"><label class="f u21" for="aiKey">API-ключ<input type="password" id="aiKey" class="cbi" autocomplete="off" spellcheck="false" placeholder="AIza…"></label><button class="g" id="aiConnect" type="button">Проверить подключение</button><span class="mu" id="aiStatus" role="status">Не подключено</span><button class="g" id="aiClear" type="button">Очистить диалог</button></div>
-<details class="ai-help"><summary>Как подключить Gemini</summary>
-<ol class="mu"><li>Получи бесплатный API-ключ в <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (раздел «Get API key»).</li><li>Вставь ключ в поле выше и нажми «Проверить Gemini». Ключ сохраняется только в этом браузере и никуда, кроме Google, не отправляется.</li><li>Рекомендуется в Google Cloud Console → «Credentials» ограничить ключ по HTTP-referrer адресом сайта (<code>https://mitsuki1514.github.io/*</code>), чтобы им нельзя было воспользоваться с других сайтов.</li></ol>
-<div class="mu">Для запроса в Google отправляются вопрос и выбранная часть расписания (названия групп, предметов, преподавателей). Для больших расписаний выбери группу, предмет или преподавателя во вкладке «Расписание». Быстрое переименование («Переименуй преподавателя X в Y») работает без обращения к модели.</div>
+<div class="mu ai-intro">Помощник работает через Ollama на этом компьютере. Он может предложить перенос пары и изменения справочника; расписание изменится только после нажатия «Применить».</div>
+<div class="row ai-toolbar"><button class="g" id="aiConnect" type="button">Проверить Ollama</button><span class="mu" id="aiStatus" role="status">Не подключено</span><button class="g" id="aiClear" type="button">Очистить диалог</button></div>
+<details class="ai-help"><summary>Настройка на этом компьютере</summary>
+<ol class="mu"><li>На каждом компьютере установи Ollama и скачай модель командой <code>ollama pull qwen3.5:2b</code>. При первом запуске скачивание может занять время.</li><li>В PowerShell задай для учётной записи источник GitHub Pages: <code>[Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS","https://mitsuki1514.github.io","User")</code>. Затем полностью закрой Ollama через значок в системном трее и запусти снова.</li><li>Нажми «Проверить Ollama». Если браузер спросит разрешение на локальную сеть — разреши его.</li></ol>
+<div class="mu">На компьютерах с 8 ГБ ОЗУ помощник использует модель 2B, контекст 4096 токенов и выгружает модель после каждого запроса. Для больших расписаний выбери группу, предмет или преподавателя во вкладке «Расписание». Запросы ИИ обрабатываются локальной Ollama; внешний ИИ API не используется.</div>
 </details>
-<div style="display:flex;flex-direction:column;height:calc(100vh - 180px);min-height:240px"><div class="ai-log" id="aiLog" aria-live="polite" style="border:0;border-radius:0;padding:0;flex:1;min-height:0;max-height:none"><div class="ai-note">Примеры: «Перенеси пару преподавателя X с субботы 3 на пятницу 2»; «Переименуй преподавателя X в Y»; «Установи предмету X максимум 3 пары в день».</div></div>
-<div class="ai-compose" style="flex:0 0 auto"><textarea id="aiPrompt" rows="1" aria-label="Что изменить" style="field-sizing:content;box-sizing:border-box;min-height:44px;max-height:160px;line-height:22px;padding:10px 12px;border-radius:12px;resize:none" placeholder="Опиши одно изменение расписания или исходных данных…"></textarea><button id="aiSend" type="button" title="Предложить" aria-label="Предложить" style="width:44px;height:44px;min-width:0;flex:0 0 44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a4 4 0 0 1-4 4H5"/><path d="m10 10-5 5 5 5"/></svg></button></div></div>
+<div class="ai-log" id="aiLog" aria-live="polite"><div class="ai-note">Примеры: «Перенеси пару преподавателя X с субботы 3 на пятницу 2»; «Переименуй преподавателя X в Y»; «Установи предмету X максимум 3 пары в день».</div></div>
+<label class="f ai-prompt-label" for="aiPrompt">Что изменить</label>
+<div class="ai-compose"><textarea id="aiPrompt" rows="3" placeholder="Опиши одно изменение расписания или исходных данных…"></textarea><button id="aiSend" type="button">Предложить</button></div>
 </div>
 </div>
 <div id="tabS">
@@ -79,17 +63,17 @@
 </div>
 <div class="card">
 <h2 class="noprint">Расписание</h2>
-<div class="row noprint" id="sfb" hidden
-<label class="f sf-dept">Кафедра<select id="sfd"></select></label>
-<div class="u21 sf-specialties">Специальности<div class="u7" id="sfp"></div></div>
+<div class="row noprint" id="sfb">
+<label class="f">Кафедра<select id="sfd"></select></label>
+<div class="u21" style="flex:1 1 0;min-width:0">Специальности<div class="u7" id="sfp"></div></div>
 </div>
 <div class="row noprint">
 <label class="f">Преподаватель<select id="sft"></select></label>
 <label class="f">Предмет<select id="sfs"></select></label>
 </div>
-<div class="row noprint"><div class="f" id="sfgw" style="max-width:100%;margin:0"><span style="font-size:13px;color:var(--mu)">Группы</span><div class="row" style="margin:6px 0 0;align-items:flex-end"><label class="f"><select id="sfg" title="Выбери группу из полного списка"></select></label><button type="button" id="sfga" title="Отметить все группы выбранных кафедры и специальностей">Выбрать все</button><button class="g" type="button" id="sfgn" title="Снять отметки со всех групп">Снять все</button></div><div id="sfgc" hidden style="display:flex;flex-wrap:wrap;align-items:center;margin-top:6px"></div><div class="mu" id="sfgi" style="margin-top:6px"></div></div></div>
-<div class="row noprint u13" id="scheduleAdminActions" hidden>
-<div class="row u2"><button id="add" title="Расставить занятия по данным вкладки «Для преподавателей». Если выбраны кафедра, специальность, группа, преподаватель или предмет, расписание составляется только для них">Добавить в расписание</button><button id="rebuild" type="button" hidden title="Заново распределить все занятия, заданные на вкладке «Для преподавателей». Существующие пары по этим предметам и преподавателям будут перемещены после подтверждения">Перестроить расписание</button><button class="g" id="sfall" type="button" title="Сбросить выбор кафедры, специальности, группы, преподавателя и предмета">Общее</button><button class="g" id="clr">Очистить</button><button class="g" id="chk" type="button" title="Найти нарушения в расписании: наложения у групп, преподавателей и аудиторий, выходные дни, лимиты пар, порядок лекций и практик">Проверить</button><button class="g" id="prn">Печать</button><button id="sv">Сохранить</button></div>
+<div class="row noprint"><div class="f" id="sfgw" style="max-width:100%;margin:6px 0 0"><span style="font-size:13px;color:var(--mu)">Группы</span><div class="row" style="margin:6px 0 0;align-items:flex-end"><label class="f"><select id="sfg" title="Выбери номер группы — она сразу добавится у выбранных образовательных программ (если ни одна не отмечена — у всех программ кафедры)"></select></label><button type="button" id="sfga" title="Отметить все группы выбранных кафедры и специальностей">Выбрать все</button><button class="g" type="button" id="sfgn" title="Снять отметки со всех групп">Снять все</button></div><div id="sfgc" hidden style="display:flex;flex-wrap:wrap;align-items:center;margin-top:6px"></div><div class="mu" id="sfgi" style="margin-top:6px"></div></div></div>
+<div class="row noprint u13">
+<div class="row u2"><button id="add" title="Расставить занятия по данным вкладки «Для преподавателей». Если выбраны кафедра, специальность, группа, преподаватель или предмет, расписание составляется только для них">Добавить в расписание</button><button class="g" id="rebuild" type="button" title="Заново распределить все занятия, заданные на вкладке «Для преподавателей». Существующие пары по этим предметам и преподавателям будут перемещены после подтверждения">Перестроить расписание</button><button class="g" id="sfall" type="button" title="Сбросить выбор кафедры, специальности, группы, преподавателя и предмета">Общее</button><button class="g" id="clr">Очистить</button><button class="g" id="chk" type="button" title="Найти нарушения в расписании: наложения у групп, преподавателей и аудиторий, выходные дни, лимиты пар, порядок лекций и практик">Проверить</button><button class="g" id="prn">Печать</button><button id="sv">Сохранить</button></div>
 </div>
 <div id="warn" class="warn"></div>
 <div class="wrap"><div class="xl" id="xw"><div class="xh" id="xhd"></div><table id="tb"></table></div></div>
@@ -109,9 +93,8 @@
 <label class="f">Тип записи<select id="anrt"><option value="subject">Предмет</option><option value="teacher">Преподавателя</option><option value="group">Группу</option></select></label>
 <label class="f">Текущая запись<select id="anro"></select></label>
 <label class="f">Новое название<input type="text" id="anrn" size="28" placeholder="Новое название"></label>
-<div class="rename-btns"><button class="g" id="anra" type="button">Переименовать</button><button class="g" id="anrm" type="button" hidden title="Влить выбранную группу в уже существующую (название впиши в «Новое название», например 11вв): преподаватели, закрепления и нагрузка перейдут к ней, выбранная группа будет убрана">Объединить</button></div>
+<button class="g" id="anra" type="button">Переименовать</button>
 </div>
-<div id="anrp" class="mu u11"></div>
 <div id="anMsg" class="mu"></div></div>
 
 <div class="gd-head" id="gdBox"><h2>Выходные дни групп</h2><div class="mu">Выбери группы и отметь дни: в снятые дни (без галочки) у этих групп занятий не будет</div></div>
@@ -181,20 +164,20 @@ window.addEventListener("error",function(e){
 <script src="js/common.js?v=20261212i"></script>
 <script src="js/headers.js?v=20261206c"></script>
 <script src="js/groups.js?v=20261209b"></script>
-<script src="js/subjects.js?v=20261212r"></script>
-<script src="js/teachers.js?v=20261214b"></script>
-<script src="js/schedule.js?v=20261217b"></script>
-<script src="js/files.js?v=20261214a"></script>
+<script src="js/subjects.js?v=20261211c"></script>
+<script src="js/teachers.js?v=20261211h"></script>
+<script src="js/schedule.js?v=20261212p"></script>
+<script src="js/files.js?v=20261209j"></script>
 <script src="js/staff.js?v=20261206c"></script>
 <script src="js/lastimp.js?v=20261206c"></script>
-<script src="js/app.js?v=20261212l"></script>
+<script src="js/app.js?v=20261211ai"></script>
 <script src="js/pin.js?v=20261206c"></script>
 <script src="js/saveall.js?v=20261208a"></script>
 <script src="js/savebind.js?v=20261206c"></script>
 <script src="js/platon.js?v=20261208h"></script>
 <script src="js/dblgroup.js?v=20261206c"></script>
 <script src="js/check.js?v=20261212i"></script>
-<script src="js/ai.js?v=20261214f"></script>
+<script src="js/ai.js?v=20261211a"></script>
 <script src="js/live.js?v=20261211c"></script>
 <script src="js/mirror.js?v=20261206c"></script>
 <script src="js/autoscroll.js?v=20261206c"></script>
@@ -356,7 +339,4 @@ if(!window.showDirectoryPicker)log("Этот браузер не умеет ра
 idbGet("src").then(function(h){if(h)H.src=h;return idbGet("dst")}).then(function(h){if(h)H.dst=h;show()}).catch(function(){});
 })();
 </script>
-<script src="js/auth.js?v=20261217c"></script>
 </body></html>
-
-
