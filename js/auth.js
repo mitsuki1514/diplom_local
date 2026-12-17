@@ -42,15 +42,12 @@
   function showAuth(){
     var logged=!!activeLogin;
     $("adminTabs").hidden=!logged;
-    $("sfb").hidden=!logged;
     $("authWho").hidden=!logged;
     $("authWho").textContent=logged?"Администратор: "+activeLogin:"";
     $("authOpen").hidden=logged;
     $("authLogout").hidden=!logged;
     $("adminAccountCard").hidden=!logged;
     $("scheduleAdminActions").hidden=!logged;
-    if(typeof sfFill==="function")sfFill();
-    if(typeof sfApply==="function")sfApply();
     if(logged)listUsers();
   }
   function openLogin(){
