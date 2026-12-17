@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Расписание</title>
+<link rel="stylesheet" href="style.css?v=20261217b">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head><body><main>
+<div id="authWidget" class="noprint"><span id="authWho" hidden></span><button class="g" id="authOpen" type="button">Вход</button><button class="g" id="authLogout" type="button" hidden>Выйти</button></div>
+<dialog id="loginDialog" aria-labelledby="loginTitle">
+<form id="adminLoginForm" class="auth-login-form">
+<h2 id="loginTitle">Вход администратора</h2>
+<label class="f">Логин<input type="text" id="authLogin" autocomplete="username" required></label>
+<label class="f">Пароль<input type="password" id="authPassword" autocomplete="current-password" required></label>
+<div class="mu">Первый вход: <b>admin</b> / <b>123</b></div>
+<div class="row"><button type="submit">Войти</button><button class="g" id="authCancel" type="button">Отмена</button></div>
+<div id="authStatus" class="mu" role="status"></div>
+</form>
+</dialog>
+<div id="adminNavSlot" class="admin-nav-slot noprint"><div class="tabs" id="adminTabs" hidden><button id="t1" type="button">Расписание</button><button id="t3" class="g" type="button">Добавить новое</button><button id="t2" class="g" type="button">Преподаватели и предметы</button><button id="t5" class="g" type="button">Файлы</button><button id="tAI" class="g" type="button">ИИ-помощник</button></div></div>
+<div id="tabF" hidden>
+<div class="card"><h2 class="noprint">Файлы</h2><div class="mu noprint u1">Выбери папку проекта — из неё подключатся подпапки «расписание», «выписки» и «штат».</div><div class="row noprint u2"><button class="g" id="dirb" type="button" title="Выбери папку, где лежит проект (index.html): из неё загрузятся «расписание», «выписки» и «штат»">Импорт из папки проекта</button><button class="g" id="dirr" type="button" title="Забыть подключённые папки и выбрать папку проекта заново (если доступ пропал или проект переехал)">Переподключить папку</button><button class="g" id="vyb" type="button" hidden>Импорт из папки «выписки»</button><span id="sbtn" class="u25"></span></div>
+<div class="noprint u3"><div class="mu u4" id="lk"></div><div class="mu u4" id="gk"></div><div class="mu u4" id="pk"></div><div class="mu u4" id="rk"></div><div class="mu u4" id="tk"></div><div class="mu u4" id="vk"></div><div class="mu u4" id="sk"></div></div></div>
+<div class="card noprint" id="updCard">
+<h2>Обновление файлов программы</h2>
+<div class="mu">Заменяет старые версии новыми из папки загрузок: html и css — в папке программы, js — в её подпапке js. Заменённые файлы удаляются из папки загрузок. Архивы .zip тоже распаковываются. Работает в Chrome и Edge.</div>
+<div class="row"><button class="g" id="updSrcB" type="button">Папка с новыми файлами…</button><span class="mu" id="updSrcN">не выбрана</span></div>
+<div class="row"><button class="g" id="updDstB" type="button">Папка программы…</button><span class="mu" id="updDstN">не выбрана</span></div>
+<div class="row"><label class="mu"><input type="checkbox" id="updBk" checked> сохранять старые версии в папку _backup</label><label class="mu"><input type="checkbox" id="updNew"> добавлять файлы, которых ещё нет в программе</label></div>
+<div class="row"><button id="updGo" type="button">Заменить файлы</button></div>
+<pre class="mu" id="updLog" style="white-space:pre-wrap;margin:6px 0 0"></pre>
+</div>
+<div class="card noprint" id="adminAccountCard" hidden>
+<h2>Администраторы</h2>
+<div class="mu">Аккаунты сохраняются только в этом браузере.</div>
+<div class="row auth-admin-row"><label class="f">Новый логин<input type="text" id="newAdminLogin" autocomplete="off"></label><label class="f">Новый пароль<input type="password" id="newAdminPassword" autocomplete="new-password"></label><button id="addAdmin" type="button">Добавить администратора</button></div>
+<div id="adminAccountStatus" class="mu" role="status"></div>
+<ul id="adminAccountList" class="auth-admin-list"></ul>
+</div>
+</div>
+<div id="tabAI" hidden>
+<div class="card noprint">
+<h2>ИИ-помощник расписания</h2>
+<div class="row ai-toolbar"><label class="f u21" for="aiKey">API-ключ<input type="password" id="aiKey" class="cbi" autocomplete="off" spellcheck="false" placeholder="AIza…"></label><button class="g" id="aiConnect" type="button">Проверить подключение</button><span class="mu" id="aiStatus" role="status">Не подключено</span><button class="g" id="aiClear" type="button">Очистить диалог</button></div>
+<details class="ai-help"><summary>Как подключить Gemini</summary>
+<ol class="mu"><li>Получи бесплатный API-ключ в <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> (раздел «Get API key»).</li><li>Вставь ключ в поле выше и нажми «Проверить Gemini». Ключ сохраняется только в этом браузере и никуда, кроме Google, не отправляется.</li><li>Рекомендуется в Google Cloud Console → «Credentials» ограничить ключ по HTTP-referrer адресом сайта (<code>https://mitsuki1514.github.io/*</code>), чтобы им нельзя было воспользоваться с других сайтов.</li></ol>
+<div class="mu">Для запроса в Google отправляются вопрос и выбранная часть расписания (названия групп, предметов, преподавателей). Для больших расписаний выбери группу, предмет или преподавателя во вкладке «Расписание». Быстрое переименование («Переименуй преподавателя X в Y») работает без обращения к модели.</div>
+</details>
+<div style="display:flex;flex-direction:column;height:calc(100vh - 180px);min-height:240px"><div class="ai-log" id="aiLog" aria-live="polite" style="border:0;border-radius:0;padding:0;flex:1;min-height:0;max-height:none"><div class="ai-note">Примеры: «Перенеси пару преподавателя X с субботы 3 на пятницу 2»; «Переименуй преподавателя X в Y»; «Установи предмету X максимум 3 пары в день».</div></div>
+<div class="ai-compose" style="flex:0 0 auto"><textarea id="aiPrompt" rows="1" aria-label="Что изменить" style="field-sizing:content;box-sizing:border-box;min-height:44px;max-height:160px;line-height:22px;padding:10px 12px;border-radius:12px;resize:none" placeholder="Опиши одно изменение расписания или исходных данных…"></textarea><button id="aiSend" type="button" title="Предложить" aria-label="Предложить" style="width:44px;height:44px;min-width:0;flex:0 0 44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a4 4 0 0 1-4 4H5"/><path d="m10 10-5 5 5 5"/></svg></button></div></div>
+</div>
+</div>
+<div id="tabS">
+
+<div id="addS">
+<div class="card noprint" id="addCard" hidden>
+<div hidden id="oldForm">
+<div class="row u5">
+<label class="f">Кафедра<select id="gd"></select></label>
+<div class="f u6" id="lgp">Специальности<div class="u7" id="gpc"></div><div class="row u8"><button type="button" id="gpall" title="Отметить все образовательные программы">Выбрать все</button><button class="g" type="button" id="gpnone" title="Снять отметки со всех программ (если ничего не отмечено, берутся все программы)">Снять все</button></div><select id="gp" hidden></select></div>
+</div>
+<div class="row">
+<label class="f" id="lgn">Номер группы<select id="gn"></select></label><input type="hidden" id="gr">
+<button id="sga" type="button" title="Добавить выбранную группу в список групп предмета. Потом можно выбрать другую кафедру / программу / группу и добавить ещё.">+ Добавить группу</button>
+
+<button class="g" id="sgd" type="button" title="Убрать выбранную группу (у всех отмеченных программ) из списка групп предмета">Удалить</button></div>
+<div class="row" id="sgbox"><div class="f u9">Группы предмета (занятие добавится всем этим группам)<div class="u10" id="sgl"></div></div></div>
+<div class="row">
+<label class="f">Предмет<select id="sb"></select></label>
+<label class="f">Преподаватель<select id="tc"></select></label>
+<label class="mu u11"><input type="checkbox" id="all"> все предметы и преподаватели</label>
+</div>
+<div class="row" id="sgrow" hidden><textarea class="gt" id="sgt" rows="1" placeholder="Группы через запятую: БИС-11К, БИС-21К" title="Группы, которым ставится этот предмет. По умолчанию — выбранная выше группа или поток."></textarea><select id="sgs"></select></div>
+<div class="ty" id="ty"></div>
+<div class="u12" id="qb" hidden></div>
+<div class="row"><button class="g" id="qadd" type="button" title="Добавить выбранный предмет в набор: для него можно отметить лекции, практики, лабораторные; затем выбрать другой предмет или переключиться между уже добавленными">+ Добавить предмет</button><button class="g" id="qclr" type="button" title="Очистить всё: добавленные группы и предметы">Очистить список</button><span class="mu" id="pv"></span></div></div>
+</div>
+
+</div>
+<div class="card">
+<h2 class="noprint">Расписание</h2>
+<div class="row noprint" id="sfb" hidden
+<label class="f">Кафедра<select id="sfd"></select></label>
+<div class="u21" style="flex:1 1 0;min-width:0">Специальности<div class="u7" id="sfp"></div></div>
+</div>
+<div class="row noprint">
+<label class="f">Преподаватель<select id="sft"></select></label>
+<label class="f">Предмет<select id="sfs"></select></label>
+</div>
+<div class="row noprint"><div class="f" id="sfgw" style="max-width:100%;margin:0"><span style="font-size:13px;color:var(--mu)">Группы</span><div class="row" style="margin:6px 0 0;align-items:flex-end"><label class="f"><select id="sfg" title="Выбери группу из полного списка"></select></label><button type="button" id="sfga" title="Отметить все группы выбранных кафедры и специальностей">Выбрать все</button><button class="g" type="button" id="sfgn" title="Снять отметки со всех групп">Снять все</button></div><div id="sfgc" hidden style="display:flex;flex-wrap:wrap;align-items:center;margin-top:6px"></div><div class="mu" id="sfgi" style="margin-top:6px"></div></div></div>
+<div class="row noprint u13" id="scheduleAdminActions" hidden>
+<div class="row u2"><button id="add" title="Расставить занятия по данным вкладки «Для преподавателей». Если выбраны кафедра, специальность, группа, преподаватель или предмет, расписание составляется только для них">Добавить в расписание</button><button id="rebuild" type="button" hidden title="Заново распределить все занятия, заданные на вкладке «Для преподавателей». Существующие пары по этим предметам и преподавателям будут перемещены после подтверждения">Перестроить расписание</button><button class="g" id="sfall" type="button" title="Сбросить выбор кафедры, специальности, группы, преподавателя и предмета">Общее</button><button class="g" id="clr">Очистить</button><button class="g" id="chk" type="button" title="Найти нарушения в расписании: наложения у групп, преподавателей и аудиторий, выходные дни, лимиты пар, порядок лекций и практик">Проверить</button><button class="g" id="prn">Печать</button><button id="sv">Сохранить</button></div>
+</div>
+<div id="warn" class="warn"></div>
+<div class="wrap"><div class="xl" id="xw"><div class="xh" id="xhd"></div><table id="tb"></table></div></div>
+
+</div>
+</div>
+<div id="tabK" hidden>
+
+<div class="card noprint" id="addNew"><h2>Добавить в справочник</h2>
+<div class="row u3"><label class="f">Кафедра (нужна для специальности, предмета и преподавателя)<select id="and"></select></label><label class="f">Новая кафедра<input type="text" id="andn" size="30" placeholder="Название кафедры"></label><button id="anda" type="button">+ Кафедра</button></div>
+<div class="row"><label class="f">Специальность группы<select id="ans"></select></label><label class="f">Для подгруппы или дубля — исходная группа<select id="ang"></select></label><label class="f">Новая группа или подгруппа<input type="text" id="angn" size="14" placeholder="51, 21К, к, вв или имя (Иванов)"></label><button id="anga" type="button">+ Группа</button><button class="g" id="anma" type="button" title="Создаёт ту же группу на следующем курсе (БАУ-11ВВ(Шәмкен) → БАУ-21ВВ(Шәмкен)) и наследует расписание, преподавателей и закрепления от основной группы этого курса (БАУ-21ВВ, а если её нет — БАУ-21)">Перенос на следующий курс</button><label class="mu u11"><input type="checkbox" id="anmx" checked> убрать исходную</label><span class="mu u11" id="anmt"></span></div>
+<div class="row"><label class="f">Новая специальность<input type="text" id="ansn" size="12" placeholder="БИС"></label><button id="ansa" type="button">+ Специальность</button></div>
+<div class="row"><label class="f">Новый предмет<input type="text" id="anpn" size="30" placeholder="Название предмета"></label><label class="f">Количество кредитов<input class="u22" type="number" id="anpc" min="0" max="30" step="0.5"></label><button id="anpa" type="button">+ Предмет</button></div>
+<div class="row"><label class="f">Новый преподаватель<input type="text" id="antn" size="22" placeholder="Фамилия И.О. или полное ФИО"></label><label class="f">Должность<input type="text" id="antp" size="24" maxlength="80" placeholder="Должность" list="tposl" autocomplete="off"></label><button id="anta" type="button">+ Преподаватель</button></div>
+<div class="rename-section"><div class="rename-title">Переименование в справочнике</div>
+<div class="rename-row">
+<label class="f">Тип записи<select id="anrt"><option value="subject">Предмет</option><option value="teacher">Преподавателя</option><option value="group">Группу</option></select></label>
+<label class="f">Текущая запись<select id="anro"></select></label>
+<label class="f">Новое название<input type="text" id="anrn" size="28" placeholder="Новое название"></label>
+<div class="rename-btns"><button class="g" id="anra" type="button">Переименовать</button><button class="g" id="anrm" type="button" hidden title="Влить выбранную группу в уже существующую (название впиши в «Новое название», например 11вв): преподаватели, закрепления и нагрузка перейдут к ней, выбранная группа будет убрана">Объединить</button></div>
+</div>
+<div id="anrp" class="mu u11"></div>
+<div id="anMsg" class="mu"></div></div>
+
+<div class="gd-head" id="gdBox"><h2>Выходные дни групп</h2><div class="mu">Выбери группы и отметь дни: в снятые дни (без галочки) у этих групп занятий не будет</div></div>
+<div class="row u15"><label class="f">Группы<select id="gdn"></select></label><label class="f"><select id="gdx"></select></label><button class="g" id="gdall" type="button" title="Выбрать все группы кафедры (если кафедра не выбрана — все группы)">Выбрать все</button><button class="g" id="gdnone" type="button">Снять все</button><div class="u21"><span>Дни</span><div id="gdsw"></div></div></div>
+<div class="u10" id="gdch"></div>
+<div class="u10" id="gdas"></div>
+
+<div hidden>
+<div class="row"><label class="f">Кафедра<select id="ed"></select></label>
+<div class="row u18" id="dnw" style="display:none" hidden><label class="f">Новая кафедра<input type="text" id="edn" size="30" placeholder="Название кафедры"></label><button id="eda" type="button">+ Добавить</button><button class="g" id="edx" type="button">Отмена</button></div></div>
+<div hidden><div class="u14" id="es"></div><button id="edd" type="button"></button><button id="esd" type="button"></button></div>
+<div class="row noprint u15" id="rowg"><label class="f u16">Специальность<select class="u17" id="rsp"></select></label>
+<div class="row u18" id="esw" style="display:none" hidden><label class="f">Новая специальность<input type="text" id="esn" size="12" placeholder="БИС"></label><button id="esa" type="button">+ Добавить</button><button class="g" id="esx" type="button">Отмена</button></div>
+<label class="f" id="rgw">Группа<select id="rg"></select></label>
+<label class="f" id="rgnw" hidden>Новая группа или подгруппа<span class="row u19"><input type="text" id="rgn" size="10" placeholder="к, вв, номер (51) или имя (Иванов)"><button class="g" id="rga" type="button">+ Создать</button></span></label>
+<button class="g" id="rgd" type="button">Удалить текущую группу</button><button class="g" id="rgdx" type="button" title="Оставить только основные группы: 11, 11С, 21, 21С, 31, 31С, 41 (у всех образовательных программ); остальные удалить вместе с их расписанием">Удалить все, кроме основных</button></div>
+<p class="mu noprint u20">Новые кафедры, специальности и группы добавляются на вкладке «Расписание» (блок «Добавить в справочник»). Общая группа для всех образовательных программ (например 21С) — пункт «Общие группы», название без дефиса.</p>
+</div>
+<div class="row noprint u20"><button id="ksv" type="button" title="Записать справочник преподавателей и список групп в Excel-файлы (справочник — prepodavateli.xlsx, группы — gruppy.xlsx)">Сохранить</button><span class="mu" id="kmsg"></span></div>
+<div hidden><button id="gsv" type="button">Сохранить группы в файл</button><button class="g" id="gld" type="button">Загрузить из файла</button><button class="g" id="gdl" type="button">Скачать копию</button><input type="file" id="gfi" accept=".xlsx,.xls" hidden></div>
+
+</div>
+
+</div>
+
+<div id="tabR" hidden>
+<div class="card noprint"><h2>Преподаватели и предметы</h2>
+<div class="row"><label class="f">Кафедра<select id="ed2"></select></label>
+<div class="u21">Специальности<div class="u7" id="es2"></div></div></div>
+<div class="row noprint u15"><div class="u21">Преподаватель<div class="row u19"><select id="tselp"></select><select id="tsel"></select></div></div><label class="f" id="tposw">Должность<input type="text" id="tpos" size="24" maxlength="80" placeholder="Из файла «штат»" list="tposl" autocomplete="off" readonly></label><datalist id="tposl"></datalist><div class="row u18" id="tnw" style="display:none" hidden><label class="f">Новый преподаватель<input type="text" id="tnn" size="22" placeholder="Фамилия И.О. или полное ФИО"></label>
+<label class="f">Должность<input type="text" id="tnp" size="24" maxlength="80" placeholder="Должность" list="tposl" autocomplete="off"></label><button id="tna" type="button">+ Преподаватель</button><button class="g" id="tnx" type="button">Отмена</button></div><span class="u25" id="dsw0"></span><button class="g" id="tdel" type="button" hidden>Удалить преподавателя</button></div>
+<div class="row u15"><label class="f" title="Выбери предмет в списке — он сразу добавится выбранному преподавателю. Убрать предмет у преподавателя — крестик на метке ниже.">Предмет<select id="ps"></select></label><label class="f">Кредитов за семестр<input class="u22" type="number" id="pc" min="0" max="30" step="0.5" disabled></label>
+<label class="f">Макс. пар в день<input class="u22" type="number" id="pm" min="1" max="8" step="1" placeholder="2" disabled title="Сколько пар этого предмета можно ставить подряд в один день. Пусто — обычное ограничение (2)."></label><label class="u14"><input type="checkbox" id="pall"> Все предметы и преподаватели</label></div>
+<div hidden><button class="g" id="pas" type="button" title="Добавить выбранный предмет в список предметов преподавателя">Добавить предмет</button><button class="g" id="pd" type="button">Удалить предмет</button></div>
+<div id="tl"></div>
+<div id="pSub">
+<div id="pl" class="u3"></div>
+</div>
+<div hidden id="pOld"><select id="ed3"></select><div id="es3"></div><div id="pnw" style="display:none"><input type="text" id="pn"><input type="number" id="pnc"><button id="pna" type="button"></button><button id="pnx" type="button"></button></div><select id="pta"></select><button id="ptb" type="button"></button><div id="pat"></div><div id="pg"></div><button id="psv" type="button"></button><button id="pld" type="button"></button><button id="pdl" type="button"></button><input type="file" id="pfi" accept=".xlsx,.xls" hidden></div>
+<div class="row noprint u15"><label class="f" hidden>Кафедра<select id="td"></select></label><button id="rsv" type="button" hidden>Сохранить справочник в файл</button><button class="g" id="tbla" hidden type="button" title="Показать расписание всех преподавателей выбранной кафедры">Для всей кафедры</button><button class="g" id="tadd" hidden type="button" title="Расставить в расписании пары выбранного предмета (или всех предметов) этого преподавателя; уже стоящие пары не трогаются">Добавить в расписание</button><button class="g" id="tclr2" hidden type="button" title="Убрать из расписания все занятия выбранного преподавателя">Очистить расписание</button><button class="g" id="tera" hidden type="button" title="Стереть у выбранного преподавателя все предметы и закреплённые за ними группы. Число лекций, практик и лабораторных сохраняется">Стереть данные</button><button class="g" id="tpr" hidden type="button">Печать</button><button id="tsv" type="button" title="Выбери отдельный Excel-файл: расписание преподавателей будет сохраняться в него само при каждом изменении">Сохранить расписание преподавателей</button><div hidden><button class="g" id="rld" type="button">Загрузить из файла</button><button class="g" id="rdl" type="button">Скачать копию</button><button class="g" id="rnl" type="button" title="Обновить выбранную кафедру по файлу нагрузки (колонки: Группа, ПЛАТОН, РЕАЛ, ДИСЦИПЛИНА КАЗ/РУС, ГРУППЫ, КР)">Загрузить нагрузку кафедры</button><button id="tdl" type="button" title="Скачать расписание преподавателей (все кафедры) в Excel, в том же оформлении">Скачать Excel</button><input type="file" id="nlf" accept=".xlsx,.xls" hidden><input type="file" id="rfi" accept=".xlsx,.xls" hidden></div><button id="psv2" type="button" title="Записать список предметов в Excel-файл (predmety.xlsx)">Сохранить предметы</button><button class="g" id="padd" hidden type="button" title="Расставить в расписании пары этого предмета у выбранного преподавателя или у всех (уже стоящие пары не трогаются)">Добавить в расписание</button><button class="g" id="pclr" type="button" title="Очистить заполнение предмета (занятия и закреплённые группы) у одного преподавателя или у всех">Очистить предмет</button><span class="mu" id="pmsg"></span></div>
+<div class="warn u27" id="tmsg"></div>
+</div>
+<datalist id="dl"></datalist>
+<div id="addR"></div>
+<div id="tabT" hidden>
+<div class="card">
+
+<div class="wrap"><div class="xl" id="txw"></div></div></div>
+</div>
+</div>
+<div id="tabP" hidden></div>
+</main><div id="pp"></div>
+<script>
+/* диагностика: показывает вверху страницы, какой файл не загрузился или упал */
+window.addEventListener("error",function(e){
+  /* «ResizeObserver loop…» — безвредное браузерное уведомление, не ошибка программы */
+  if(e.message&&/ResizeObserver loop/i.test(e.message)){e.stopImmediatePropagation();e.preventDefault();return}
+  var t=e.target,m;
+  if(t&&t!==window&&t.tagName==="SCRIPT")m="Не загрузился файл: "+t.getAttribute("src")+" (проверь, что он лежит в папке js рядом с index.html)";
+  else if(e.message)m="Ошибка: "+e.message+(e.filename?" ("+String(e.filename).split("/").pop()+":"+e.lineno+")":"");
+  else return;
+  var b=document.getElementById("diagBox");
+  if(!b){b=document.createElement("div");b.id="diagBox";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:#fff3cd;color:#664d03;border-bottom:1px solid #ffda6a;padding:6px 12px;font:13px/1.4 system-ui,sans-serif;white-space:pre-line";(document.body||document.documentElement).appendChild(b)}
+  b.textContent+=(b.textContent?"\n":"")+m;
+},true);
+</script>
+<script src="js/common.js?v=20261212i"></script>
+<script src="js/headers.js?v=20261206c"></script>
+<script src="js/groups.js?v=20261209b"></script>
+<script src="js/subjects.js?v=20261212r"></script>
+<script src="js/teachers.js?v=20261214b"></script>
+<script src="js/schedule.js?v=20261217b"></script>
+<script src="js/files.js?v=20261214a"></script>
+<script src="js/staff.js?v=20261206c"></script>
+<script src="js/lastimp.js?v=20261206c"></script>
+<script src="js/app.js?v=20261212l"></script>
+<script src="js/pin.js?v=20261206c"></script>
+<script src="js/saveall.js?v=20261208a"></script>
+<script src="js/savebind.js?v=20261206c"></script>
+<script src="js/platon.js?v=20261208h"></script>
+<script src="js/dblgroup.js?v=20261206c"></script>
+<script src="js/check.js?v=20261212i"></script>
+<script src="js/ai.js?v=20261214f"></script>
+<script src="js/live.js?v=20261211c"></script>
+<script src="js/mirror.js?v=20261206c"></script>
+<script src="js/autoscroll.js?v=20261206c"></script>
+<script src="js/dragmove.js?v=20261206c"></script>
+<script>
+/* обновление файлов программы: новые версии из папки загрузок -> папка программы (html, css) и js */
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var H={src:null,dst:null};
+function log(t){var l=$("updLog");if(l)l.textContent+=(l.textContent?"\n":"")+t}
+function clr(){$("updLog").textContent=""}
+
+/* запоминаем выбранные папки между запусками */
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("updFilesDB",1);r.onupgradeneeded=function(){r.result.createObjectStore("h")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction("h").objectStore("h").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbSet(k,v){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction("h","readwrite");t.objectStore("h").put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+
+function show(){$("updSrcN").textContent=H.src?H.src.name:"не выбрана";$("updDstN").textContent=H.dst?H.dst.name:"не выбрана"}
+async function ensure(h){var o={mode:"readwrite"};if(await h.queryPermission(o)==="granted")return true;return (await h.requestPermission(o))==="granted"}
+
+async function pick(w){
+  var h;
+  try{h=await window.showDirectoryPicker({id:"upd-"+w,mode:"readwrite"})}catch(e){return}
+  H[w]=h;try{await idbSet(w,h)}catch(e){}
+  show();clr();
+  if(w==="dst"){
+    try{await h.getFileHandle("index.html")}catch(e){log("Внимание: в выбранной папке нет index.html — убедитесь, что выбрана папка программы.")}
+  }
+}
+
+function baseName(n){return n.replace(/ \(\d+\)(?=\.[^.]+$)/,"")}  /* "style (1).css" -> "style.css" */
+function extOf(n){var m=/\.([^.]+)$/.exec(n);return m?m[1].toLowerCase():""}
+async function isEmpty(d){for await(var k of d.keys())return false;return true}
+async function prune(chain){
+  for(var i=chain.length-1;i>=0;i--){
+    var c=chain[i];
+    if(await isEmpty(c.dir)){try{await c.parent.removeEntry(c.name)}catch(e){break}}else break;
+  }
+}
+async function walk(dir,chain,out){
+  for await(var e of dir.entries()){
+    var n=e[0],h=e[1];
+    if(h.kind==="directory"){await walk(h,chain.concat([{dir:h,name:n,parent:dir}]),out)}
+    else out.push({name:n,handle:h,parent:dir,chain:chain,path:chain.map(function(c){return c.name}).concat(n).join("/")});
+  }
+}
+function needJSZip(){
+  if(window.JSZip)return Promise.resolve();
+  return new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=res;s.onerror=function(){rej(new Error("не удалось загрузить JSZip"))};document.head.appendChild(s)});
+}
+async function write(dirH,name,blob){
+  var fh=await dirH.getFileHandle(name,{create:true});
+  var w=await fh.createWritable();await w.write(blob);await w.close();
+}
+
+async function run(){
+  clr();
+  if(!window.showDirectoryPicker){log("Этот браузер не умеет работать с папками. Откройте программу в Chrome или Edge.");return}
+  if(!H.src||!H.dst){log("Сначала выберите обе папки.");return}
+  var btn=$("updGo");btn.disabled=true;
+  try{
+    if(!(await ensure(H.src))||!(await ensure(H.dst))){log("Нет доступа к папкам — разрешите доступ в окне браузера.");return}
+    var doBk=$("updBk").checked,addNew=$("updNew").checked;
+
+    /* 1. собираем файлы из источника (и из zip-архивов) */
+    var raw=[];await walk(H.src,[],raw);
+    var items=[],zips=[];
+    for(var i=0;i<raw.length;i++){
+      var r=raw[i],f=await r.handle.getFile();
+      if(extOf(r.name)==="zip"){
+        try{
+          await needJSZip();
+          var z=await JSZip.loadAsync(await f.arrayBuffer());
+          var zr={raw:r,total:0,used:0};zips.push(zr);
+          Object.keys(z.files).forEach(function(k){
+            var ze=z.files[k];if(ze.dir||/(^|\/)__MACOSX\//.test(k))return;
+            zr.total++;
+            items.push({name:k.split("/").pop(),path:r.name+" → "+k,time:f.lastModified,zip:zr,
+              blob:function(e){return function(){return e.async("blob")}}(ze)});
+          });
+        }catch(e){log("Архив "+r.path+" не прочитан: "+e.message)}
+      }else{
+        items.push({name:r.name,path:r.path,time:f.lastModified,raw:r,blob:function(h){return function(){return h.getFile()}}(r.handle)});
+      }
+    }
+    if(!items.length){log("В папке с новыми файлами ничего нет.");return}
+
+    /* 2. строим план: для каждого целевого файла берём самую свежую копию */
+    var groups={},skipped=[];
+    for(var j=0;j<items.length;j++){
+      var it=items[j],ext=extOf(it.name),key;
+      var bn=baseName(it.name);
+      if(ext==="html"||ext==="css")key="/"+bn.toLowerCase();
+      else if(ext==="js")key="/js/"+bn.toLowerCase();
+      else{skipped.push(it.path+" (тип .“"+ext+"” не обновляется)");continue}
+      it.base=bn;it.sub=ext==="js";
+      (groups[key]=groups[key]||[]).push(it);
+    }
+    var jsDir=null;
+    try{jsDir=await H.dst.getDirectoryHandle("js")}catch(e){}
+    var plan=[];
+    for(var k in groups){
+      var g=groups[k].sort(function(a,b){return b.time-a.time});
+      var main=g[0],dir=main.sub?jsDir:H.dst,old=null;
+      if(dir){try{old=await dir.getFileHandle(main.base)}catch(e){}}
+      if(!old&&!addNew){skipped.push(main.path+" (в папке программы такого файла нет)");continue}
+      plan.push({main:main,extra:g.slice(1),dir:dir,old:old});
+    }
+    if(!plan.length){log("Нечего заменять.");skipped.forEach(function(s){log("пропущен: "+s)});return}
+
+    /* 3. подтверждение */
+    var txt="Будет обновлено файлов: "+plan.length+"\n\n"+plan.map(function(p){
+      return (p.old?"заменить ":"добавить ")+(p.main.sub?"js/":"")+p.main.base+(p.extra.length?" (старых копий в загрузках: "+p.extra.length+")":"")}).join("\n")
+      +"\n\nЗаменённые файлы будут удалены из папки загрузок. Продолжить?";
+    if(!confirm(txt)){log("Отменено.");return}
+
+    /* 4. замена */
+    var stamp=new Date(),pad=function(n){return(n<10?"0":"")+n};
+    stamp=stamp.getFullYear()+"-"+pad(stamp.getMonth()+1)+"-"+pad(stamp.getDate())+"_"+pad(stamp.getHours())+"-"+pad(stamp.getMinutes())+"-"+pad(stamp.getSeconds());
+    var bk=null,bkJs=null,done=0;
+    for(var m=0;m<plan.length;m++){
+      var p=plan[m];
+      try{
+        if(!p.dir){p.dir=await H.dst.getDirectoryHandle("js",{create:true});jsDir=p.dir}
+        if(p.old&&doBk){
+          if(!bk)bk=await(await H.dst.getDirectoryHandle("_backup",{create:true})).getDirectoryHandle(stamp,{create:true});
+          var bd=bk;
+          if(p.main.sub){if(!bkJs)bkJs=await bk.getDirectoryHandle("js",{create:true});bd=bkJs}
+          await write(bd,p.main.base,await p.old.getFile());
+        }
+        await write(p.dir,p.main.base,await p.main.blob());
+        done++;log("обновлён: "+(p.main.sub?"js/":"")+p.main.base);
+        /* 5. удаляем заменённое из загрузок */
+        var used=[p.main].concat(p.extra);
+        for(var u=0;u<used.length;u++){
+          var x=used[u];
+          if(x.zip)x.zip.used++;
+          else{try{await x.raw.parent.removeEntry(x.raw.name);await prune(x.raw.chain)}catch(e){log("не удалось удалить "+x.path+": "+e.message)}}
+        }
+      }catch(e){log("ОШИБКА "+p.main.base+": "+e.message)}
+    }
+    /* архив удаляем, только если все его файлы пошли в дело */
+    for(var q=0;q<zips.length;q++){
+      var zz=zips[q];
+      if(zz.total&&zz.used===zz.total){try{await zz.raw.parent.removeEntry(zz.raw.name);await prune(zz.raw.chain);log("архив удалён: "+zz.raw.name)}catch(e){}}
+    }
+    log("\nГотово: обновлено "+done+" из "+plan.length+(doBk&&bk?". Старые версии: _backup/"+stamp:"")+".");
+    skipped.forEach(function(s){log("пропущен: "+s)});
+    if(done)log("Обновите страницу (F5), чтобы подхватить новые файлы.");
+  }catch(e){log("Ошибка: "+e.message)}
+  finally{btn.disabled=false}
+}
+
+$("updSrcB").onclick=function(){pick("src")};
+$("updDstB").onclick=function(){pick("dst")};
+$("updGo").onclick=run;
+if(!window.showDirectoryPicker)log("Этот браузер не умеет работать с папками. Откройте программу в Chrome или Edge.");
+idbGet("src").then(function(h){if(h)H.src=h;return idbGet("dst")}).then(function(h){if(h)H.dst=h;show()}).catch(function(){});
+})();
+</script>
+<script src="js/auth.js?v=20261217b"></script>
+</body></html>
+
