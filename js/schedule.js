@@ -953,7 +953,7 @@ function sfRenderTeacher(){
   for(var d=0;d<S.days;d++){
     var lim=dayPairLimit(d);
     for(var p=0;p<lim;p++){
-      var tm=String(PT[p]||"").split(":"),c=cell[d+"|"+p]||[],mv=!!SF.t;/* выбран преподаватель — пары можно двигать и убирать, как в общем расписании */
+      var tm=String(PT[p]||"").split(":"),c=cell[d+"|"+p]||[],mv=!!SF.t&&!window.SCHED_RO;/* выбран преподаватель — пары можно двигать и убирать, как в общем расписании (кроме режима «только просмотр» у профиля преподавателя) */
       h+="<tr"+(p===0?' class="ds"':"")+">"+(p===0?'<td class="dn" rowspan="'+lim+'"><div>'+DK[d][0]+" - "+DK[d][1]+"</div></td>":"")+'<td class="tm">'+(tm.length>1?tm[0]+" <sup>"+tm[1]+"</sup>":esc(PT[p]||String(p+1)))+"</td><td"+(mv?' data-t="'+esc(SF.t)+'" data-d="'+d+'" data-p="'+(p+1)+'"':"")+">"
         +c.map(function(a){var at="",rm="";
           if(mv){var sb=esc(byT?a.n:SF.s),ta=' data-t="'+esc(SF.t)+'" data-d="'+d+'" data-p="'+(p+1)+'" data-s="'+sb+'"';

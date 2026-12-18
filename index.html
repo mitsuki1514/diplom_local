@@ -2,17 +2,17 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Расписание</title>
-<link rel="stylesheet" href="style.css?v=20261217d">
+<link rel="stylesheet" href="style.css?v=20261218a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head><body><main>
 <div id="authWidget" class="noprint"><span id="authWho" hidden></span><button class="g" id="authOpen" type="button">Вход</button><button class="g" id="authLogout" type="button" hidden>Выйти</button></div>
 <h1 class="noprint">Конструктор расписания</h1>
 <dialog id="loginDialog" aria-labelledby="loginTitle">
 <form id="adminLoginForm" class="auth-login-form">
-<h2 id="loginTitle">Вход администратора</h2>
+<h2 id="loginTitle">Вход</h2>
 <label class="f">Логин<input type="text" id="authLogin" autocomplete="username" required></label>
 <label class="f">Пароль<input type="password" id="authPassword" autocomplete="current-password" required></label>
-<div class="mu">Первый вход: <b>admin</b> / <b>123</b></div>
+<div class="mu">Администраторы и преподаватели входят здесь. Первый вход администратора: <b>admin</b> / <b>123</b></div>
 <div class="row"><button type="submit">Войти</button><button class="g" id="authCancel" type="button">Отмена</button></div>
 <div id="authStatus" class="mu" role="status"></div>
 </form>
@@ -31,9 +31,9 @@
 <pre class="mu" id="updLog" style="white-space:pre-wrap;margin:6px 0 0"></pre>
 </div>
 <div class="card noprint" id="adminAccountCard" hidden>
-<h2>Администраторы</h2>
-<div class="mu">Аккаунты сохраняются только в этом браузере.</div>
-<div class="row auth-admin-row"><label class="f">Новый логин<input type="text" id="newAdminLogin" autocomplete="off"></label><label class="f">Новый пароль<input type="password" id="newAdminPassword" autocomplete="new-password"></label><button id="addAdmin" type="button">Добавить администратора</button></div>
+<h2>Учётные записи</h2>
+<div class="mu">Администратор видит все вкладки. Преподаватель после входа видит только своё расписание. Аккаунты сохраняются только в этом браузере.</div>
+<div class="row auth-admin-row"><label class="f">Роль<select id="newAccRole"><option value="admin">Администратор</option><option value="teacher">Преподаватель</option></select></label><label class="f" id="newAccTeacherW" hidden>Преподаватель из справочника<select id="newAccTeacher"></select></label><label class="f">Новый логин<input type="text" id="newAccLogin" autocomplete="off"></label><label class="f">Новый пароль<input type="password" id="newAccPassword" autocomplete="new-password"></label><button id="addAccount" type="button">Добавить</button></div>
 <div id="adminAccountStatus" class="mu" role="status"></div>
 <ul id="adminAccountList" class="auth-admin-list"></ul>
 </div>
@@ -83,11 +83,11 @@
 <label class="f">Кафедра<select id="sfd"></select></label>
 <div class="u21" style="flex:1 1 0;min-width:0">Специальности<div class="u7" id="sfp"></div></div>
 </div>
-<div class="row noprint">
+<div class="row noprint" id="sfRowTS">
 <label class="f">Преподаватель<select id="sft"></select></label>
 <label class="f">Предмет<select id="sfs"></select></label>
 </div>
-<div class="row noprint"><div class="f" id="sfgw" style="max-width:100%;margin:0"><span style="font-size:13px;color:var(--mu)">Группы</span><div class="row" style="margin:6px 0 0;align-items:flex-end"><label class="f"><select id="sfg" title="Выбери группу из полного списка"></select></label><button type="button" id="sfga" title="Отметить все группы выбранных кафедры и специальностей">Выбрать все</button><button class="g" type="button" id="sfgn" title="Снять отметки со всех групп">Снять все</button></div><div id="sfgc" hidden style="display:flex;flex-wrap:wrap;align-items:center;margin-top:6px"></div><div class="mu" id="sfgi" style="margin-top:6px"></div></div></div>
+<div class="row noprint" id="sfRowG"><div class="f" id="sfgw" style="max-width:100%;margin:0"><span style="font-size:13px;color:var(--mu)">Группы</span><div class="row" style="margin:6px 0 0;align-items:flex-end"><label class="f"><select id="sfg" title="Выбери группу из полного списка"></select></label><button type="button" id="sfga" title="Отметить все группы выбранных кафедры и специальностей">Выбрать все</button><button class="g" type="button" id="sfgn" title="Снять отметки со всех групп">Снять все</button></div><div id="sfgc" hidden style="display:flex;flex-wrap:wrap;align-items:center;margin-top:6px"></div><div class="mu" id="sfgi" style="margin-top:6px"></div></div></div>
 <div class="row noprint u13" id="scheduleAdminActions" hidden>
 <div class="row u2"><button id="add" title="Расставить занятия по данным вкладки «Для преподавателей». Если выбраны кафедра, специальность, группа, преподаватель или предмет, расписание составляется только для них">Добавить в расписание</button><button id="rebuild" type="button" hidden title="Заново распределить все занятия, заданные на вкладке «Для преподавателей». Существующие пары по этим предметам и преподавателям будут перемещены после подтверждения">Перестроить расписание</button><button class="g" id="sfall" type="button" title="Сбросить выбор кафедры, специальности, группы, преподавателя и предмета">Общее</button><button class="g" id="clr">Очистить</button><button class="g" id="chk" type="button" title="Найти нарушения в расписании: наложения у групп, преподавателей и аудиторий, выходные дни, лимиты пар, порядок лекций и практик">Проверить</button><button class="g" id="prn">Печать</button><button id="sv">Сохранить</button></div>
 </div>
@@ -183,7 +183,7 @@ window.addEventListener("error",function(e){
 <script src="js/groups.js?v=20261209b"></script>
 <script src="js/subjects.js?v=20261212r"></script>
 <script src="js/teachers.js?v=20261214b"></script>
-<script src="js/schedule.js?v=20261217b"></script>
+<script src="js/schedule.js?v=20261218a"></script>
 <script src="js/files.js?v=20261214a"></script>
 <script src="js/staff.js?v=20261206c"></script>
 <script src="js/lastimp.js?v=20261206c"></script>
@@ -356,5 +356,5 @@ if(!window.showDirectoryPicker)log("Этот браузер не умеет ра
 idbGet("src").then(function(h){if(h)H.src=h;return idbGet("dst")}).then(function(h){if(h)H.dst=h;show()}).catch(function(){});
 })();
 </script>
-<script src="js/auth.js?v=20261217c"></script>
+<script src="js/auth.js?v=20261218a"></script>
 </body></html>

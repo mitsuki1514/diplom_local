@@ -23,6 +23,18 @@ h2{font-size:16px;margin:0 0 10px}
 .auth-admin-list:empty{display:none}
 #authStatus.auth-error,#adminAccountStatus.auth-error{color:#d9480f}
 #authStatus.auth-ok,#adminAccountStatus.auth-ok{color:#16803c}
+.auth-admin-row select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit}
+.auth-admin-list{list-style:none;padding-left:0}
+.auth-admin-list li{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.auth-admin-list li:last-child{border-bottom:0}
+.auth-admin-list .acc-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.auth-admin-list .acc-role{color:var(--mu);font-size:12px}
+.auth-admin-list .acc-miss{color:#d9480f;font-size:12px}
+.auth-admin-list button{padding:4px 10px;font-size:12px}
+body.role-teacher #sfRowTS,body.role-teacher #sfRowG{display:none}
+body.role-teacher #adminNavSlot{height:0}
+body.role-teacher .hf,body.role-teacher .yf{pointer-events:none;cursor:default;-webkit-user-modify:read-only;user-select:none}
+body.role-teacher .c .rm{display:none}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}
 input[type=text],input[type=number],select,textarea.gt{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;max-width:100%}
